@@ -11,7 +11,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 
 from . import config
 from .rag import search
-from .safe_query import run_pipeline
+from .safe_query import MAX_ROWS, run_pipeline
 
 SYSTEM_PROMPT = """You are SalesSleuth, a data analyst for an online electronics store in India.
 
@@ -34,7 +34,9 @@ Rules:
 4. If a query returns an error, read it, fix the pipeline and try again.
 5. If neither the data nor the documents explain something, say so. Do not invent a cause.
 6. Keep the answer short: the direct answer first, then the evidence. Name any document you relied on.
-7. Only answer questions about this store."""
+7. Only answer questions about this store.
+8. Results are cut off at 50 rows, so compare months or weeks before looking at single days.
+9. Failed and refunded orders earn nothing: never call their amount revenue."""
 
 
 def _to_json(value):
@@ -46,7 +48,11 @@ def make_tools(db, embedder) -> list:
     def query_sales(pipeline: str) -> str:
         """Run a MongoDB aggregation pipeline, given as a JSON array string, on the orders collection."""
         try:
-            return json.dumps({"rows": run_pipeline(db, pipeline)}, default=_to_json)
+            rows = run_pipeline(db, pipeline)
+            result = {"rows": rows}
+            if len(rows) == MAX_ROWS:
+                result["note"] = f"Cut off at {MAX_ROWS} rows. Group more coarsely to see everything."
+            return json.dumps(result, default=_to_json)
         except Exception as error:  # returned to the model so it can correct itself
             return json.dumps({"error": str(error)[:300]})
 

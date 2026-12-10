@@ -30,6 +30,16 @@ def test_agent_fixes_a_bad_query_then_searches_documents(db, embedder):
     assert "not allowed" in model.seen[1][-1].content
 
 
+def test_model_is_told_when_results_are_cut_off(db, embedder):
+    query_sales = make_tools(db, embedder)[0]
+
+    everything = json.loads(query_sales.invoke({"pipeline": '[{"$match": {}}]'}))
+    total = json.loads(query_sales.invoke({"pipeline": '[{"$count": "orders"}]'}))
+
+    assert "Cut off" in everything["note"]
+    assert "note" not in total
+
+
 def test_agent_stops_if_the_model_never_finishes(db, embedder):
     model = ScriptedModel(*[call("search_documents", query="x") for _ in range(30)])
 

@@ -1,5 +1,7 @@
 # 🔎 SalesSleuth
 
+**[Live demo →](https://sales-sleuth-two.vercel.app)**
+
 **An AI agent that answers "why did sales drop?"** It writes its own database queries to find *what* happened, then searches company documents to find out *why*.
 
 Ask it *"Why did sales drop in April?"* and it has to:
@@ -99,7 +101,7 @@ It also reports how often the right document was retrieved.
 
 ## Deploy to Vercel
 
-1. Import the repository in Vercel. [`vercel.json`](vercel.json) already describes the build.
+1. Import the whole repository in Vercel (not just `frontend`), with the preset set to **Other**. [`vercel.json`](vercel.json) describes the build.
 2. Add two environment variables: `MONGODB_URI` and `GOOGLE_API_KEY`.
 3. In Atlas, under **Network Access**, allow `0.0.0.0/0`, because Vercel's IP addresses change.
 4. Deploy.
