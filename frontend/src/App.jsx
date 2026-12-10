@@ -3,9 +3,12 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ask, getJson } from "./api.js";
 import AgentFlow from "./components/AgentFlow.jsx";
+import ParticleSphere from "./components/ParticleSphere.jsx";
 import RevenueChart from "./components/RevenueChart.jsx";
+import ScrollStatement from "./components/ScrollStatement.jsx";
 import Step from "./components/Step.jsx";
 import { formatDay } from "./format.js";
+import { useTilt } from "./useTilt.js";
 
 const REPO = "https://github.com/Satendersanwal/sales-sleuth";
 
@@ -47,6 +50,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const controller = useRef(null);
   const input = useRef(null);
+  useTilt();
 
   useEffect(() => {
     getJson("/api/health")
@@ -94,6 +98,7 @@ export default function App() {
 
   return (
     <div className="page">
+      <ParticleSphere busy={Boolean(run?.running)} dim={Boolean(run)} />
       <header className="top">
         <button className="brand" onClick={reset}>
           <span aria-hidden="true">🔎</span> SalesSleuth
@@ -105,8 +110,18 @@ export default function App() {
 
       <main>
         <section className={run ? "hero compact" : "hero"}>
+          <span className="eyebrow">
+            <i /> AI agent · RAG · LangGraph
+          </span>
           <h1>
-            Ask your sales data <em>why</em>.
+            {["Ask", "your", "sales", "data"].map((word, i) => (
+              <span key={word} className="word" style={{ "--i": i }}>
+                {word}{" "}
+              </span>
+            ))}
+            <em className="word" style={{ "--i": 4 }}>
+              why?
+            </em>
           </h1>
           <p>An AI agent that queries the numbers, reads the company reports, and tells you what happened.</p>
 
@@ -131,21 +146,27 @@ export default function App() {
           </form>
 
           <div className="chips">
-            {EXAMPLES.map((example) => (
-              <button key={example} onClick={() => investigate(example)} disabled={run?.running}>
+            {EXAMPLES.map((example, i) => (
+              <button key={example} style={{ "--i": i }} onClick={() => investigate(example)} disabled={run?.running}>
                 {example}
               </button>
             ))}
           </div>
           {notice && <p className="notice">{notice}</p>}
+          {!run && (
+            <span className="scroll-cue" aria-hidden="true">
+              Scroll
+            </span>
+          )}
         </section>
 
         {!run && (
           <>
             {weeks && <RevenueChart weeks={weeks} onPick={askAboutWeek} />}
+            <ScrollStatement text="Dashboards tell you what happened. SalesSleuth tells you why, and shows you the proof." />
             <section className="how">
               {HOW_IT_WORKS.map(([title, text], i) => (
-                <article key={title} className="card">
+                <article key={title} className="card" data-tilt="18">
                   <span className="number">{i + 1}</span>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -175,7 +196,7 @@ export default function App() {
             {run.running && !run.answer && <p className="thinking">The agent is thinking…</p>}
 
             {run.answer && (
-              <article className="answer card">
+              <article className="answer card" data-tilt="3">
                 <h3>Answer</h3>
                 <Markdown remarkPlugins={[remarkGfm]}>{run.answer}</Markdown>
               </article>

@@ -1,6 +1,9 @@
 """Check the checker: a scoring bug would make the accuracy figure meaningless."""
+import pytest
+
 from app.rag import DOCS_DIR
 from evals.questions import QUESTIONS
+from evals.run import evaluate
 from evals.scoring import check, numbers_in
 
 
@@ -31,3 +34,11 @@ def test_why_questions_need_every_idea():
     expect = {"keywords": [["earbud"], ["stock", "customs"]]}
     assert check(expect, "Earbuds were out of stock.")
     assert not check(expect, "Earbuds were popular.")
+
+
+def test_a_rate_limit_is_not_counted_as_a_wrong_answer():
+    def limited(question):
+        return [{"type": "error", "message": "The free Gemini limit has been reached."}]
+
+    with pytest.raises(RuntimeError, match="limit"):
+        evaluate(limited, QUESTIONS[0])

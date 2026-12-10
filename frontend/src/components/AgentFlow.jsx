@@ -41,7 +41,7 @@ export default function AgentFlow({ run }) {
   };
 
   return (
-    <div className="flow card">
+    <div className="flow card" data-tilt="6">
       <svg viewBox="0 0 640 200" role="img" aria-label={`Agent progress: ${queries} queries and ${searches} searches so far`}>
         {Object.entries(EDGES).map(([key, path]) => (
           <path

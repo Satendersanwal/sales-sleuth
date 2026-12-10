@@ -14,7 +14,7 @@ export default function Step({ step }) {
   const state = !output ? "pending" : output.error ? "failed" : "done";
 
   return (
-    <li className={`step card ${state}`}>
+    <li className={`step card ${state}`} data-tilt="3">
       <div className="step-head">
         <span className="badge">{isQuery ? "Query" : "Search"}</span>
         <h3>{isQuery ? "Looked at the sales data" : `Searched documents for “${step.input.query}”`}</h3>

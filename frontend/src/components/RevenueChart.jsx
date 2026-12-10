@@ -52,7 +52,7 @@ export default function RevenueChart({ weeks, onPick }) {
   const point = active === null ? null : weeks[active];
 
   return (
-    <section className="revenue card">
+    <section className="revenue card" data-tilt="3">
       <div className="chart-head">
         <div>
           <h3>Revenue by week</h3>
