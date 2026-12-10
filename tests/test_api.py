@@ -43,6 +43,19 @@ def test_errors_do_not_leak_secrets(client, monkeypatch):
     assert events_from(response)[0]["type"] == "error"
 
 
+@pytest.mark.parametrize(
+    "error, expected",
+    [
+        (RuntimeError("429 RESOURCE_EXHAUSTED"), "limit"),
+        (RuntimeError("503 UNAVAILABLE"), "overloaded"),
+        (TimeoutError("The read operation timed out"), "too long"),
+        (KeyError("surprise"), "KeyError"),
+    ],
+)
+def test_explains_what_went_wrong(error, expected):
+    assert expected in main.friendly_error(error)
+
+
 def test_reports_missing_settings(client, monkeypatch):
     monkeypatch.delenv("GOOGLE_API_KEY")
 

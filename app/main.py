@@ -77,7 +77,12 @@ def friendly_error(error: Exception) -> str:
         return "The Gemini API key was rejected. Check GOOGLE_API_KEY."
     if "serverselectiontimeout" in text or "authentication failed" in text or "configurationerror" in text:
         return "Could not connect to the database. Check MONGODB_URI and Atlas network access."
-    return "Something went wrong while answering. Please try again."
+    if "503" in text or "unavailable" in text or "overloaded" in text:
+        return "Gemini is overloaded right now. Please try again in a minute."
+    if "timeout" in text or "timed out" in text or "deadline" in text:
+        return "Gemini took too long to respond. Please try again."
+    # The error's type is safe to show; its message might contain a connection string.
+    return f"Something went wrong while answering ({type(error).__name__}). Please try again."
 
 
 class Question(BaseModel):
