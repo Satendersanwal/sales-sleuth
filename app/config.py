@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DB_NAME = os.getenv("DB_NAME") or "sales_sleuth"
-CHAT_MODEL = os.getenv("GEMINI_MODEL") or "gemini-flash-latest"
+CHAT_MODEL = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL") or "models/gemini-embedding-001"
 EMBEDDING_DIMENSIONS = 768
 VECTOR_INDEX = "doc_vector_index"
